@@ -37,28 +37,74 @@ const PL = (() => {
   addEventListener('resize', fit);
 
   // ---------- voices (browser speech; optional)
-  let voice = null;
-  const VOICE = { ren: [1.25, 1.02], mika: [1.6, 1.05], tetra: [1.95, 1.12], baron: [0.35, 0.82], all: [1.3, 1] };
-  function pickVoice() {
-    try {
-      const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
-      voice = vs.find(v => /en-GB/i.test(v.lang) && /Daniel|Serena|Kate|Arthur|Martha/i.test(v.name)) || vs.find(v => /en-GB/i.test(v.lang)) || vs[0] || null;
-    } catch (e) { voice = null; }
+  // Each character gets a different system voice where the device has one, plus its own pitch.
+  // Young anime boys are usually voiced by women, so Ren prefers a female voice pitched lower than Mika's.
+  const CAST = ['ren', 'mika', 'tetra', 'baron'];
+  const VOICE = { ren: [1.15, 1.05], mika: [1.5, 1.05], tetra: [1.8, 1.12], baron: [0.45, 0.82], all: [1.3, 1] };
+  const FEMALE = /Samantha|Serena|Kate|Martha|Karen|Tessa|Moira|Fiona|Veena|Catherine|Kathy|Victoria|Allison|Ava|Susan|Zoe|Nicky|Stephanie|Female|Libby|Sonia|Hazel|Emma|Amy|Joanna|Salli|Kimberly|Ivy|Shelley|Sandy|Flo|Grandma/i;
+  const MALE = /Daniel|Arthur|Oliver|Rishi|Aaron|Gordon|Fred|Alex|Tom|Lee|Ralph|Albert|Junior|Reed|Rocko|Eddy|Grandpa|Male|Ryan|Thomas|George|Brian|Matthew|Joey|Justin|Evan|Nathan/i;
+  const SILLY = /Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Whisper|Wobble|Deranged|Hysterical|Pipe Organ/i;
+  const PREF = {
+    ren: [/Karen|Tessa|Moira|Fiona|Veena|Catherine/i, FEMALE],
+    mika: [/Samantha|Serena|Kate|Martha|Allison|Ava|Zoe/i, FEMALE],
+    baron: [/Daniel|Arthur|Gordon|Oliver|Albert/i, MALE],
+    tetra: [/Trinoids|Zarvox|Fred|Ralph|Junior|Rocko|Eddy/i, MALE],
+  };
+  let VOX = {}, allVoices = [];
+  function pickVoices() {
+    try { allVoices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch (e) { allVoices = []; }
+    const saved = store.get('cast', {});
+    const used = new Set(); VOX = {};
+    const byName = n => allVoices.find(v => v.name === n);
+    for (const who of CAST) if (saved[who] && byName(saved[who])) { VOX[who] = byName(saved[who]); used.add(saved[who]); }
+    const gb = v => /en-GB/i.test(v.lang) ? 0 : /en-(IE|AU|IN)/i.test(v.lang) ? 1 : 2;
+    const sorted = allVoices.slice().sort((a, b) => gb(a) - gb(b) || (b.localService - a.localService));
+    for (const who of CAST) {
+      if (VOX[who]) continue;
+      const ok = v => !used.has(v.name) && !SILLY.test(v.name) || (who === 'tetra' && /Trinoids|Zarvox/i.test(v.name) && !used.has(v.name));
+      const v = sorted.find(v => ok(v) && PREF[who][0].test(v.name)) || sorted.find(v => ok(v) && PREF[who][1].test(v.name)) || sorted.find(v => ok(v) && !SILLY.test(v.name)) || sorted.find(v => !SILLY.test(v.name)) || null;
+      if (v) { VOX[who] = v; used.add(v.name); }
+    }
+    castUI();
   }
-  if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  if (window.speechSynthesis) { pickVoices(); speechSynthesis.onvoiceschanged = pickVoices; setTimeout(pickVoices, 800); }
+  function utter(text, who) {
+    const u = new SpeechSynthesisUtterance(text.replace(/\.\.\./g, ', ').replace(/×/g, ' times '));
+    const p = VOICE[who] || VOICE.all, v = VOX[who] || VOX.ren || null;
+    u.pitch = p[0]; u.rate = p[1];
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+    return u;
+  }
   function speak(L) {
     P.speechDone = true; P.speechStarted = false;
     if (!S.voices || !window.speechSynthesis) return;
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(L.text.replace(/\.\.\./g, ', ').replace(/×/g, ' times '));
-      const v = VOICE[L.who] || VOICE.all; u.pitch = v[0]; u.rate = v[1]; if (voice) u.voice = voice; u.lang = voice ? voice.lang : 'en-GB';
+      const u = utter(L.text, L.who);
       P.speechDone = false; P.speechStarted = false;
       u.onstart = () => { P.speechStarted = true; };
       u.onend = u.onerror = () => { P.speechDone = true; };
       speechSynthesis.speak(u);
     } catch (e) { P.speechDone = true; }
   }
+  const SAMPLE = { ren: 'I\'m Ren. I count everything!', mika: 'I\'m Mika. I can build anything!', tetra: 'Beep boop. I am Tetra. Four faces, one big heart.', baron: 'I am Baron Zero. Your numbers belong to me!' };
+  function castUI() {
+    const box = document.getElementById('castlist'); if (!box) return;
+    box.innerHTML = '';
+    if (!allVoices.length) { box.textContent = 'This device has no English voices for reading aloud, so the episode will use subtitles and sound blips.'; return; }
+    for (const who of CAST) {
+      const row = document.createElement('div'); row.className = 'castrow';
+      const lab = document.createElement('label'); lab.textContent = CH[who].name; lab.htmlFor = 'cast-' + who; lab.style.color = CH[who].tag;
+      const sel = document.createElement('select'); sel.id = 'cast-' + who;
+      for (const v of allVoices) { const o = document.createElement('option'); o.value = v.name; o.textContent = v.name + ' (' + v.lang + ')'; if (VOX[who] && VOX[who].name === v.name) o.selected = true; sel.appendChild(o); }
+      sel.addEventListener('change', () => { const c = store.get('cast', {}); c[who] = sel.value; store.set('cast', c); VOX[who] = allVoices.find(v => v.name === sel.value); test(who); });
+      const b = document.createElement('button'); b.className = 'castbtn'; b.textContent = 'Test';
+      b.addEventListener('click', () => test(who));
+      row.append(lab, sel, b); box.appendChild(row);
+    }
+  }
+  function test(who) { try { speechSynthesis.cancel(); speechSynthesis.speak(utter(SAMPLE[who], who)); } catch (e) { } }
+  document.getElementById('castreset')?.addEventListener('click', () => { store.set('cast', {}); pickVoices(); });
   function hush() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } P.speechDone = true; }
 
   // ---------- running shots
@@ -237,7 +283,7 @@ const PL = (() => {
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
   }
   function exit() { P.playing = false; P.paused = true; hush(); AU.music(null); hidePuzzle(); document.body.classList.remove('watching', 'ui'); $('hub').hidden = false; $('end').hidden = true; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { } refreshHub(); }
-  function refreshHub() { const b = store.get('ep1', null); $('ep1note').textContent = b ? `Watched ${b.watched} time${b.watched === 1 ? '' : 's'}. Best: ${b.stars} of 9 stars.` : 'About 6 minutes. 3 code locks to crack.'; }
+  function refreshHub() { const b = store.get('ep1', null); $('ep1note').textContent = b ? `Watched ${b.watched} time${b.watched === 1 ? '' : 's'}. Best: ${b.stars} of 9 stars.` : 'About 5 minutes. 3 code locks to crack.'; }
 
   $('stage').addEventListener('click', tap);
   $('pause').addEventListener('click', e => { e.stopPropagation(); setPaused(!P.paused); });

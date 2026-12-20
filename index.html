@@ -36,6 +36,12 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
 .ep.locked{background:#140e36;border-style:dashed;color:#cfc8f0}
 .ep.locked h2{color:var(--sky)}
 .note{color:#b8b0e6;font-size:15px}
+.cast{margin-top:16px;background:#1d1450;border-radius:18px;padding:12px 18px;border:3px solid #3a2c8a}
+.cast summary{font-family:Bangers,Impact,sans-serif;font-size:26px;color:var(--sun);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.castrow{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0}
+.castrow label{font-family:Bangers,Impact,sans-serif;font-size:24px}
+.castrow select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;padding:0 8px;background:#100a2e;color:#fff;border:2px solid #3a2c8a}
+.castbtn{background:#2f6fe0;border-radius:999px;padding:8px 18px;min-height:44px;font-weight:700}
 #stage{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 body.watching #stage{display:flex}
 body.watching #hub{display:none}
@@ -90,14 +96,20 @@ body.ui #bar{opacity:1;pointer-events:auto}
       <h2>Episode 1</h2>
       <h3>The Night the Numbers Fell</h3>
       <p>Every number in Aurora Bay vanishes overnight. Ren, Mika and their robot Tetra follow a trail of glowing digits to stop Baron Zero, and they need your help to crack three code locks.</p>
-      <p class="note" id="ep1note">About 6 minutes. 3 code locks to crack.</p>
+      <p class="note" id="ep1note">About 5 minutes. 3 code locks to crack.</p>
     </section>
     <section class="ep locked">
       <h2>Episode 2</h2>
       <h3>The New Code Breaker</h3>
-      <p>Coming soon. A new hero joins the team, and you get to design them: their name, colour, special power and favourite number.</p>
+      <p>Coming soon. Meet Jack, the new Code Breaker: a hero in white with a maths power, lucky number 11, and a monkey sidekick.</p>
     </section>
   </div>
+  <details class="cast">
+    <summary>Character voices</summary>
+    <p class="note">Voices come from the iPad's own reading voices, so each character can only use one of those. Pick a voice for each character and tap Test to hear it.</p>
+    <div id="castlist"></div>
+    <button id="castreset" class="castbtn">Choose for me again</button>
+  </details>
   <p class="note">Best with sound on (check the iPad's silent switch). Tap the screen to skip a line. Tap once to show the buttons for pause, voices, music and chapters.</p>
 </main>
 
