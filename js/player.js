@@ -39,8 +39,11 @@ const PL = (() => {
   // ---------- voices (browser speech; optional)
   // Each character gets a different system voice where the device has one, plus its own pitch.
   // Young anime boys are usually voiced by women, so Ren prefers a female voice pitched lower than Mika's.
-  const CAST = ['ren', 'mika', 'tetra', 'baron'];
-  const VOICE = { ren: [1.15, 1.05], mika: [1.5, 1.05], tetra: [1.8, 1.12], baron: [0.45, 0.82], all: [1.3, 1] };
+  const CAST = ['ren', 'mika', 'jack', 'baron', 'tetra', 'narrator'];
+  // minor characters borrow a main voice with their own pitch; creatures make sounds instead of words
+  const BORROW = { teacher: 'mika', keeper: 'baron', kids: 'ren', all: 'ren' };
+  const NOISE = { bananas: 'ook', glitch: 'glitch', golem: 'clank' };
+  const VOICE = { ren: [1.15, 1.05], mika: [1.5, 1.05], tetra: [1.8, 1.12], baron: [0.45, 0.82], jack: [1.25, 1.08], narrator: [1.0, 0.95], teacher: [1.1, 1], keeper: [1.15, 0.95], kids: [1.3, 1.05], all: [1.3, 1] };
   const FEMALE = /Samantha|Serena|Kate|Martha|Karen|Tessa|Moira|Fiona|Veena|Catherine|Kathy|Victoria|Allison|Ava|Susan|Zoe|Nicky|Stephanie|Female|Libby|Sonia|Hazel|Emma|Amy|Joanna|Salli|Kimberly|Ivy|Shelley|Sandy|Flo|Grandma/i;
   const MALE = /Daniel|Arthur|Oliver|Rishi|Aaron|Gordon|Fred|Alex|Tom|Lee|Ralph|Albert|Junior|Reed|Rocko|Eddy|Grandpa|Male|Ryan|Thomas|George|Brian|Matthew|Joey|Justin|Evan|Nathan/i;
   const SILLY = /Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Whisper|Wobble|Deranged|Hysterical|Pipe Organ/i;
@@ -49,6 +52,9 @@ const PL = (() => {
     mika: [/Samantha|Serena|Kate|Martha|Allison|Ava|Zoe/i, FEMALE],
     baron: [/Daniel|Arthur|Gordon|Oliver|Albert/i, MALE],
     tetra: [/Trinoids|Zarvox|Fred|Ralph|Junior|Rocko|Eddy/i, MALE],
+    // Jack is a boy too, so like Ren he gets a third female voice, pitched a little lower than Mika
+    jack: [/Tessa|Samantha|Catherine|Moira|Serena|Allison|Ava/i, FEMALE],
+    narrator: [/Arthur|Gordon|Oliver|Rishi|Aaron|Daniel/i, /./],
   };
   let VOX = {}, allVoices = [];
   function pickVoices() {
@@ -70,7 +76,7 @@ const PL = (() => {
   if (window.speechSynthesis) { pickVoices(); speechSynthesis.onvoiceschanged = pickVoices; setTimeout(pickVoices, 800); }
   function utter(text, who) {
     const u = new SpeechSynthesisUtterance(text.replace(/\.\.\./g, ', ').replace(/×/g, ' times '));
-    const p = VOICE[who] || VOICE.all, v = VOX[who] || VOX.ren || null;
+    const p = VOICE[who] || VOICE.all, v = VOX[who] || VOX[BORROW[who]] || VOX.ren || null;
     u.pitch = p[0]; u.rate = p[1];
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
     return u;
@@ -78,6 +84,7 @@ const PL = (() => {
   function speak(L) {
     P.speechDone = true; P.speechStarted = false;
     if (!S.voices || !window.speechSynthesis) return;
+    if (NOISE[L.who]) { try { speechSynthesis.cancel(); } catch (e) { } AU.sfx(NOISE[L.who]); return; }
     try {
       speechSynthesis.cancel();
       const u = utter(L.text, L.who);
@@ -87,7 +94,7 @@ const PL = (() => {
       speechSynthesis.speak(u);
     } catch (e) { P.speechDone = true; }
   }
-  const SAMPLE = { ren: 'I\'m Ren. I count everything!', mika: 'I\'m Mika. I can build anything!', tetra: 'Beep boop. I am Tetra. Four faces, one big heart.', baron: 'I am Baron Zero. Your numbers belong to me!' };
+  const SAMPLE = { ren: 'I\'m Ren. I count everything!', mika: 'I\'m Mika. I can build anything!', tetra: 'Beep boop. I am Tetra. Four faces, one big heart.', baron: 'I am Baron Zero. Your numbers belong to me!', jack: 'I\'m Jack, and eleven is my lucky number!', narrator: 'Previously, on Prism Code.' };
   function castUI() {
     const box = document.getElementById('castlist'); if (!box) return;
     box.innerHTML = '';
@@ -272,18 +279,50 @@ const PL = (() => {
     startShot(0); setPaused(false);
     try { const st = $('stage'); if (st.requestFullscreen && matchMedia('(max-width: 1400px)').matches) st.requestFullscreen().catch(() => { }); } catch (e) { }
   }
+  const EPISODES = [EP1, EP2];
+  const locks = ep => ep.shots.reduce((n, s) => n + (s.lines || []).filter(l => l.puzzle).length, 0);
+  const mins = ep => ({ ep1: 5, ep2: 16 })[ep.id] || 15;
   function finish() {
     P.playing = false; hush(); AU.music(null);
     document.body.classList.remove('watching');
+    const ep = P.ep, total = locks(ep);
     const n = Object.keys(P.solved).length, stars = Object.values(P.solved).reduce((a, b) => a + b, 0);
-    const best = store.get('ep1', { watched: 0, stars: 0 });
-    best.watched++; best.stars = Math.max(best.stars, stars); store.set('ep1', best);
-    $('endstats').textContent = `You cracked ${n} of 3 code locks and earned ${stars} of 9 stars.`;
+    const best = store.get(ep.id, { watched: 0, stars: 0 });
+    best.watched++; best.stars = Math.max(best.stars, stars); store.set(ep.id, best);
+    $('endstats').textContent = `You cracked ${n} of ${total} code locks and earned ${stars} of ${total * 3} stars.`;
+    $('enddesign').hidden = ep.num !== 1 || EPISODES.length > 1;
+    const nx = EPISODES.find(e => e.num === ep.num + 1);
+    $('next').hidden = !nx;
+    $('endnext').hidden = !ep.next;
+    if (ep.next) { $('endnexth').textContent = `Next: Episode ${ep.next.num}, ${ep.next.title}`; $('endnextp').textContent = nx ? 'It is ready to watch now!' : 'Coming soon. Keep your Code Breaker brain warm!'; }
     $('end').hidden = false;
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
   }
   function exit() { P.playing = false; P.paused = true; hush(); AU.music(null); hidePuzzle(); document.body.classList.remove('watching', 'ui'); $('hub').hidden = false; $('end').hidden = true; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { } refreshHub(); }
-  function refreshHub() { const b = store.get('ep1', null); $('ep1note').textContent = b ? `Watched ${b.watched} time${b.watched === 1 ? '' : 's'}. Best: ${b.stars} of 9 stars.` : 'About 5 minutes. 3 code locks to crack.'; }
+  function refreshHub() {
+    const box = $('eps'); box.innerHTML = '';
+    const newest = EPISODES[EPISODES.length - 1];
+    $('play1').textContent = 'Play Episode ' + newest.num;
+    for (const ep of EPISODES.slice().reverse()) {
+      const sec = document.createElement('section'); sec.className = 'ep' + (ep === newest ? ' new' : '');
+      const b = store.get(ep.id, null), total = locks(ep);
+      const h2 = document.createElement('h2'); h2.textContent = 'Episode ' + ep.num + (ep === newest && !b ? '  NEW!' : '');
+      const h3 = document.createElement('h3'); h3.textContent = ep.title;
+      const p = document.createElement('p'); p.textContent = ep.blurb;
+      const note = document.createElement('p'); note.className = 'note';
+      note.textContent = b ? `Watched ${b.watched} time${b.watched === 1 ? '' : 's'}. Best: ${b.stars} of ${total * 3} stars.` : `About ${mins(ep)} minutes. ${total} code locks to crack.`;
+      const go = document.createElement('button'); go.className = 'play'; go.textContent = 'Play';
+      go.addEventListener('click', () => play(ep));
+      sec.append(h2, h3, p, note, go); box.appendChild(sec);
+    }
+    if (newest.next) {
+      const sec = document.createElement('section'); sec.className = 'ep locked';
+      const h2 = document.createElement('h2'); h2.textContent = 'Episode ' + newest.next.num;
+      const h3 = document.createElement('h3'); h3.textContent = newest.next.title;
+      const p = document.createElement('p'); p.textContent = 'Coming soon.';
+      sec.append(h2, h3, p); box.insertBefore(sec, box.firstChild);
+    }
+  }
 
   $('stage').addEventListener('click', tap);
   $('pause').addEventListener('click', e => { e.stopPropagation(); setPaused(!P.paused); });
@@ -292,8 +331,9 @@ const PL = (() => {
   $('chap').addEventListener('click', e => { e.stopPropagation(); $('chmenu').hidden = !$('chmenu').hidden; setPaused(true); });
   $('chclose').addEventListener('click', e => { e.stopPropagation(); $('chmenu').hidden = true; });
   $('quit').addEventListener('click', e => { e.stopPropagation(); exit(); });
-  $('play1').addEventListener('click', () => play(EP1));
-  $('again').addEventListener('click', () => play(EP1));
+  $('play1').addEventListener('click', () => play(EPISODES[EPISODES.length - 1]));
+  $('again').addEventListener('click', () => play(P.ep));
+  $('next').addEventListener('click', () => { const nx = EPISODES.find(e => e.num === P.ep.num + 1); if (nx) play(nx); });
   $('home').addEventListener('click', exit);
   document.addEventListener('visibilitychange', () => { if (document.hidden && P.playing && !P.paused) setPaused(true); });
   addEventListener('keydown', e => { if (!P.playing) return; if (e.key === ' ') { e.preventDefault(); setPaused(!P.paused); } if (e.key === 'ArrowRight' || e.key === 'Enter') tap(); });
@@ -316,13 +356,13 @@ const PL = (() => {
 
   // debug hook for tests: render one frame of shot i at time t with line li fully typed
   window.PCdebug = {
-    P, seek(i, t, li = -1, flags = {}) {
-      P.ep = EP1; P.playing = false; fit(); startShot(i); P.t = t; P.T = t + 10; Object.assign(P.flags, flags);
+    P, ep: EP1, seek(i, t, li = -1, flags = {}) {
+      P.ep = this.ep; P.playing = false; fit(); startShot(i); P.t = t; P.T = t + 10; Object.assign(P.flags, flags);
       const s = P.shot();
       if (s.lines && li >= 0) { for (let k = 0; k <= li; k++) { P.li = k; const L = s.lines[k]; if (L.face && L.who) P.faces[L.who] = L.face; if (L.act) L.act(P); } P.lt = 0.5; const L = s.lines[li]; P.typed = L.text ? L.text.length * 0.6 : 0; P.speechDone = true; if (L.puzzle) showPuzzle(L.puzzle); }
       render();
     },
-    count: () => EP1.shots.length,
+    count() { return this.ep.shots.length; },
     run(n, dt) { for (let k = 0; k < n; k++) update(dt); return { i: P.i, t: P.t, li: P.li, playing: P.playing, puzzle: !!P.puzzle }; },
   };
   return { fit, hubArt, P };

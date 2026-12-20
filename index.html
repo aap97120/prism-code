@@ -6,6 +6,7 @@
 <title>Prism Code</title>
 <meta name="claude:search" content="Prism Code is an original anime-style cartoon series that plays in the browser, drawn and scored in code. Episode 1 follows Ren, Mika and their robot Tetra as they stop Baron Zero from stealing every number in their city, with maths code locks the viewer solves along the way. Bright cel-shaded characters, subtitles, optional voices, chiptune music.">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36,6 +37,8 @@ button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
 .ep.locked{background:#140e36;border-style:dashed;color:#cfc8f0}
 .ep.locked h2{color:var(--sky)}
 .note{color:#b8b0e6;font-size:15px}
+.ep .play{margin-top:10px;background:var(--sun);color:#100a2e;font-family:Bangers,Impact,sans-serif;font-size:24px;padding:.2em 1em;border-radius:999px;min-height:48px;box-shadow:0 4px 0 #b8860b}
+.ep.new{border-color:var(--sun)}
 .cast{margin-top:16px;background:#1d1450;border-radius:18px;padding:12px 18px;border:3px solid #3a2c8a}
 .cast summary{font-family:Bangers,Impact,sans-serif;font-size:26px;color:var(--sun);cursor:pointer;min-height:44px;display:flex;align-items:center}
 .castrow{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0}
@@ -81,7 +84,7 @@ body.ui #bar{opacity:1;pointer-events:auto}
 .design b{display:block;font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:26px;color:var(--pink)}
 .endbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .endbtns button{background:var(--sun);color:#100a2e;font-family:Bangers,Impact,sans-serif;font-size:30px;padding:6px 26px;border-radius:999px;min-height:56px}
-.endbtns button+button{background:#2f6fe0;color:#fff}
+.endbtns #home,#next:not([hidden])~#again{background:#2f6fe0;color:#fff}
 @media (prefers-reduced-motion:reduce){.popt.wrong{animation:none}}
 </style>
 </head>
@@ -91,19 +94,7 @@ body.ui #bar{opacity:1;pointer-events:auto}
     <canvas id="hubart" aria-label="Ren, Mika and Tetra on a rooftop at sunset under the Prism Code logo"></canvas>
     <button class="go" id="play1">Play Episode 1</button>
   </div>
-  <div class="eps">
-    <section class="ep">
-      <h2>Episode 1</h2>
-      <h3>The Night the Numbers Fell</h3>
-      <p>Every number in Aurora Bay vanishes overnight. Ren, Mika and their robot Tetra follow a trail of glowing digits to stop Baron Zero, and they need your help to crack three code locks.</p>
-      <p class="note" id="ep1note">About 5 minutes. 3 code locks to crack.</p>
-    </section>
-    <section class="ep locked">
-      <h2>Episode 2</h2>
-      <h3>The New Code Breaker</h3>
-      <p>Coming soon. Meet Jack, the new Code Breaker: a hero in white with a maths power, lucky number 11, and a monkey sidekick.</p>
-    </section>
-  </div>
+  <div class="eps" id="eps"></div>
   <details class="cast">
     <summary>Character voices</summary>
     <p class="note">Voices come from the iPad's own reading voices, so each character can only use one of those. Pick a voice for each character and tap Test to hear it.</p>
@@ -136,6 +127,7 @@ body.ui #bar{opacity:1;pointer-events:auto}
   <div class="endbox">
     <h1>To be continued!</h1>
     <p id="endstats"></p>
+    <div id="enddesign">
     <h2>Design the new Code Breaker</h2>
     <p>Episode 2 needs a new hero, and only you can invent them. Think about these, then tell a grown-up:</p>
     <div class="design">
@@ -145,13 +137,18 @@ body.ui #bar{opacity:1;pointer-events:auto}
       <div><b>Number</b>Their favourite number, and why</div>
       <div><b>Sidekick</b>A robot, animal or gadget?</div>
     </div>
-    <div class="endbtns"><button id="again">Watch again</button><button id="home">Menu</button></div>
+    </div>
+    <div id="endnext" hidden><h2 id="endnexth"></h2><p id="endnextp"></p></div>
+    <div class="endbtns"><button id="next" hidden>Next episode</button><button id="again">Watch again</button><button id="home">Menu</button></div>
   </div>
 </div>
 
 <script src="js/audio.js"></script>
 <script src="js/art.js"></script>
 <script src="js/episode1.js"></script>
+<script src="js/art2.js"></script>
+<script src="js/common.js"></script>
+<script src="js/episode2.js"></script>
 <script src="js/player.js"></script>
 <script>
 {

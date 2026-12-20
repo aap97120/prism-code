@@ -285,6 +285,7 @@ function drawFig(c, ch, x, y, s, o = {}) {
   c.beginPath(); c.moveTo(-58, sh - 4); c.quadraticCurveTo(-70, hip + 20, -62, hip + 22); c.lineTo(62, hip + 22); c.quadraticCurveTo(70, hip + 20, 58, sh - 4); c.closePath(); fillStroke(c, ch.coat);
   c.beginPath(); c.moveTo(-22, sh - 2); c.lineTo(0, sh + 50); c.lineTo(22, sh - 2); c.closePath(); fillStroke(c, ch.shirt, 3);
   if (ch === CH.mika) { c.strokeStyle = ch.shirt; c.lineWidth = 5; c.beginPath(); c.moveTo(0, sh + 50); c.lineTo(0, hip + 20); c.stroke(); }
+  if (ch.badge) ch.badge(c, sh, hip);
   c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-62, hip + 2, 124, 14);
   // front limbs
   let f1 = limb(c, 14, hip, P.lt[0], 105, P.lt[1], 100, 42, ch.pants); shoe(f1, P.lt[0] * 0.3);

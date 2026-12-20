@@ -168,10 +168,14 @@ const AU = (() => {
     swish: t => noise(sfxG, t, 0.25, 0.35, 'bandpass', 1500, { sweep: 6000, q: 2, a: 0.05 }),
     step: t => noise(sfxG, t, 0.05, 0.2, 'lowpass', 900),
     rumble: t => noise(sfxG, t, 2.5, 0.45, 'lowpass', 140, { a: 0.4 }),
+    ook: t => { [0, 0.16, 0.32].forEach((d, i) => tone(sfxG, 'square', 700 + i * 120, t + d, 0.12, 0.12, { slide: 1300 + i * 100 })); },
+    bell: t => { [0, 0.5, 1.0].forEach(d => { tone(sfxG, 'sine', 1320, t + d, 0.45, 0.25, { r: 0.35 }); tone(sfxG, 'sine', 1980, t + d, 0.3, 0.08); }); },
+    clank: t => { noise(sfxG, t, 0.25, 0.5, 'bandpass', 2600, { q: 4 }); tone(sfxG, 'square', 320, t, 0.15, 0.15, { slide: 180 }); },
+    frost: t => { noise(sfxG, t, 1.2, 0.35, 'highpass', 6000, { a: 0.3 }); ['E7', 'B6', 'G#6'].forEach((n, i) => tone(sfxG, 'sine', hz(midi(n)), t + 0.2 + i * 0.15, 0.4, 0.08)); },
     fireworks: t => { for (let i = 0; i < 6; i++) { const u = t + i * 0.28; noise(sfxG, u, 0.6, 0.35, 'bandpass', 900 + Math.random() * 2000); tone(sfxG, 'sine', 1800 + Math.random() * 1500, u + 0.05, 0.25, 0.06, { slide: 600 }); } },
   };
   function sfx(name) { if (!ctx || !sfxOn || !FX[name]) return; FX[name](ctx.currentTime + 0.01); }
-  const BLIP = { ren: ['square', 520], mika: ['square', 760], tetra: ['sine', 1250], baron: ['sawtooth', 120], all: ['square', 600] };
+  const BLIP = { ren: ['square', 520], mika: ['square', 760], tetra: ['sine', 1250], baron: ['sawtooth', 120], all: ['square', 600], jack: ['square', 600], bananas: ['sine', 900], glitch: ['sawtooth', 1500], golem: ['sawtooth', 90], teacher: ['triangle', 660], keeper: ['triangle', 380], narrator: ['triangle', 500] };
   function blip(who) {
     if (!ctx || !sfxOn) return;
     const b = BLIP[who] || BLIP.all;

@@ -123,6 +123,8 @@ function cardPanel(c, t, colA, colB, name, tag, side) {
 // ---------- the episode
 const EP1 = {
   id: 'ep1', num: 1, title: 'The Night the Numbers Fell',
+  blurb: 'Every number in Aurora Bay vanishes overnight. Ren, Mika and their robot Tetra follow a trail of glowing digits to stop Baron Zero, and they need your help to crack three code locks.',
+  next: { num: 2, title: 'The New Code Breaker' },
   shots: [
     // ===================== COLD OPEN
     { ch: 'Cold open', music: 'mystery', dur: 8, fade: 1.2, sfx: [[5.6, 'tick'], [6.6, 'tock'], [7.6, 'tick']],
