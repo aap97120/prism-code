@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism Code</title>
+<meta name="claude:search" content="Prism Code is an original anime-style cartoon series that plays in the browser, drawn and scored in code. Episode 1 follows Ren, Mika and their robot Tetra as they stop Baron Zero from stealing every number in their city, with maths code locks the viewer solves along the way. Bright cel-shaded characters, subtitles, optional voices, chiptune music.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prism Code">
+<meta name="theme-color" content="#100a2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#100a2e;--ink:#fff;--sun:#ffd23f;--sky:#38d9ff;--pink:#ff5fa8;--orange:#ff7a1a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "M PLUS Rounded 1c","Trebuchet MS",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.02em;margin:0;line-height:1.05}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+#hub{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+#hubart{display:block;width:100%;aspect-ratio:16/9;border-radius:22px;background:#2a1d5c}
+.hero{position:relative}
+.hero .go{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);background:var(--sun);color:#100a2e;font-family:Bangers,Impact,sans-serif;font-size:clamp(28px,5vw,46px);padding:.25em 1.2em;border-radius:999px;box-shadow:0 6px 0 #b8860b,0 10px 30px rgba(0,0,0,.4);min-height:56px}
+.hero .go:active{transform:translateX(-50%) translateY(4px);box-shadow:0 2px 0 #b8860b}
+.eps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
+.ep{background:#1d1450;border-radius:18px;padding:18px 20px;border:3px solid #3a2c8a}
+.ep h2{font-size:34px;color:var(--sun)}
+.ep h3{font-size:26px;margin:.15em 0 .3em}
+.ep p{margin:.3em 0}
+.ep.locked{background:#140e36;border-style:dashed;color:#cfc8f0}
+.ep.locked h2{color:var(--sky)}
+.note{color:#b8b0e6;font-size:15px}
+#stage{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body.watching #stage{display:flex}
+body.watching #hub{display:none}
+#screen{display:block}
+#bar{position:absolute;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));background:linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,0));opacity:0;pointer-events:none;transition:opacity .3s}
+body.ui #bar{opacity:1;pointer-events:auto}
+#bar button{background:rgba(255,255,255,.16);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;font-size:16px}
+#bar .sp{flex:1}
+#chapname{font-family:Bangers,Impact,sans-serif;font-size:22px;color:var(--sun)}
+#chmenu{position:absolute;inset:0;background:rgba(10,6,30,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}
+#chmenu[hidden]{display:none}
+#chmenu h2{font-size:44px;color:var(--sun)}
+#chlist{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:720px}
+#chlist button,#chclose{background:#2f6fe0;border-radius:14px;padding:10px 18px;min-height:48px;font-weight:700}
+#chclose{background:#444}
+#puzzle{position:absolute;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+#puzzle[hidden]{display:none}
+.pcard{pointer-events:auto;width:86%;margin-bottom:2.5%;background:rgba(16,10,46,.94);border:.04em solid var(--sun);border-radius:.25em;padding:.18em .3em .22em;text-align:center;box-shadow:0 .1em .4em rgba(0,0,0,.6)}
+.ptitle{font-family:Bangers,Impact,sans-serif;color:var(--sun);font-size:.34em;letter-spacing:.03em}
+.pq{font-weight:800;font-size:.4em;line-height:1.2}
+.pshow{font-family:Bangers,Impact,sans-serif;color:var(--sky);font-size:.46em;margin-top:.05em}
+.popts{display:flex;gap:.12em;justify-content:center;margin:.12em 0 .06em}
+.popt{flex:1;max-width:2.4em;font-family:Bangers,Impact,sans-serif;font-size:.62em;background:#2f6fe0;border-radius:.18em;padding:.06em 0;box-shadow:0 .06em 0 #1f4ea8;min-height:44px}
+.popt:active{transform:translateY(.04em);box-shadow:none}
+.popt.wrong{background:#5a3550;box-shadow:none;opacity:.55;animation:shake .35s}
+.popt.right{background:#2fbf5a;box-shadow:0 .06em 0 #1d7a39}
+.phint{font-size:.3em;min-height:1.4em;color:#ffd6e8;font-weight:700}
+.phint.good{color:#9cf7a8}
+@keyframes shake{25%{transform:translateX(-.06em)}75%{transform:translateX(.06em)}}
+#end{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#3a1c8a,#100a2e 70%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#end[hidden]{display:none}
+.endbox{max-width:720px;text-align:center}
+.endbox h1{font-size:clamp(40px,7vw,64px);color:var(--sun)}
+.endbox h2{font-size:34px;color:var(--sky);margin-top:18px}
+.design{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:14px 0}
+.design div{background:#1d1450;border-radius:14px;padding:12px;border:3px solid #3a2c8a;font-weight:700}
+.design b{display:block;font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:26px;color:var(--pink)}
+.endbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.endbtns button{background:var(--sun);color:#100a2e;font-family:Bangers,Impact,sans-serif;font-size:30px;padding:6px 26px;border-radius:999px;min-height:56px}
+.endbtns button+button{background:#2f6fe0;color:#fff}
+@media (prefers-reduced-motion:reduce){.popt.wrong{animation:none}}
+</style>
+</head>
+<body>
+<main id="hub">
+  <div class="hero">
+    <canvas id="hubart" aria-label="Ren, Mika and Tetra on a rooftop at sunset under the Prism Code logo"></canvas>
+    <button class="go" id="play1">Play Episode 1</button>
+  </div>
+  <div class="eps">
+    <section class="ep">
+      <h2>Episode 1</h2>
+      <h3>The Night the Numbers Fell</h3>
+      <p>Every number in Aurora Bay vanishes overnight. Ren, Mika and their robot Tetra follow a trail of glowing digits to stop Baron Zero, and they need your help to crack three code locks.</p>
+      <p class="note" id="ep1note">About 6 minutes. 3 code locks to crack.</p>
+    </section>
+    <section class="ep locked">
+      <h2>Episode 2</h2>
+      <h3>The New Code Breaker</h3>
+      <p>Coming soon. A new hero joins the team, and you get to design them: their name, colour, special power and favourite number.</p>
+    </section>
+  </div>
+  <p class="note">Best with sound on (check the iPad's silent switch). Tap the screen to skip a line. Tap once to show the buttons for pause, voices, music and chapters.</p>
+</main>
+
+<div id="stage">
+  <canvas id="screen"></canvas>
+  <div id="puzzle" hidden></div>
+  <div id="bar">
+    <button id="quit">Exit</button>
+    <span id="chapname"></span>
+    <span class="sp"></span>
+    <button id="chap">Chapters</button>
+    <button id="vox">Voices: on</button>
+    <button id="mus">Music: on</button>
+    <button id="pause">Pause</button>
+  </div>
+  <div id="chmenu" hidden>
+    <h2>Chapters</h2>
+    <div id="chlist"></div>
+    <button id="chclose">Close</button>
+  </div>
+</div>
+
+<div id="end" hidden>
+  <div class="endbox">
+    <h1>To be continued!</h1>
+    <p id="endstats"></p>
+    <h2>Design the new Code Breaker</h2>
+    <p>Episode 2 needs a new hero, and only you can invent them. Think about these, then tell a grown-up:</p>
+    <div class="design">
+      <div><b>Name</b>What are they called?</div>
+      <div><b>Colour</b>Their hero colour</div>
+      <div><b>Power</b>A science or maths power</div>
+      <div><b>Number</b>Their favourite number, and why</div>
+      <div><b>Sidekick</b>A robot, animal or gadget?</div>
+    </div>
+    <div class="endbtns"><button id="again">Watch again</button><button id="home">Menu</button></div>
+  </div>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/episode1.js"></script>
+<script src="js/player.js"></script>
+<script>
+{
+  const draw = () => PL.hubArt();
+  (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('40px Bangers'), document.fonts.load('700 40px "M PLUS Rounded 1c"')]).catch(() => { }) : Promise.resolve()).then(draw);
+  addEventListener('resize', draw);
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => { });
+}
+</script>
+</body>
+</html>
