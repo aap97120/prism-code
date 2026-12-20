@@ -439,7 +439,8 @@ function cached(name, x0, y0, w, h, fn) {
   }
   return e;
 }
-function blit(c, e, alpha = 1) { if (alpha <= 0) return; c.globalAlpha = alpha; c.drawImage(e.cv, e.x0, e.y0, e.w, e.h); c.globalAlpha = 1; }
+let bgAlpha = 1; // lets an episode cross-fade two cached backgrounds
+function blit(c, e, alpha = 1) { alpha *= bgAlpha; if (alpha <= 0) return; c.globalAlpha = alpha; c.drawImage(e.cv, e.x0, e.y0, e.w, e.h); c.globalAlpha = 1; }
 function clearCache() { for (const k in cacheStore) delete cacheStore[k]; }
 
 function skyline(c, seed, y, hMin, hMax, col, win, x0 = -200, x1 = 1800, wmin = 60, wmax = 160) {

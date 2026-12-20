@@ -17,6 +17,7 @@ function castDraw(c, k, P, kind, x, y, s, o = {}) {
     return drawBaron(c, x, y, s, bo);
   }
   if (k === 'golem') return drawGolem(c, x, y, s, P.T, o);
+  if (k === 'frost') return drawFrostbyte(c, x, y, s, P.T, o);
   const ch = CH[k]; if (!ch || !ch.skin) return;
   return kind === 'bust' ? drawBust(c, ch, x, y, s * 1.3, F(k, P, o)) : drawFig(c, ch, x, y, s, F(k, P, o));
 }

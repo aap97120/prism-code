@@ -79,6 +79,8 @@ const AU = (() => {
       mel: ['E5 - G5 - B5 - A5 G5', 'E5 - - - C5 - E5 -', 'F#5 - A5 - D6 - C6 B5', 'B5 - - - D#5 - F#5 -'] },
     victory: { bpm: 140, prog: 'C F G C', bass: 'drive', arp: 'up16', drums: 'rock', pad: true, loop: false,
       mel: ['C5 G4 C5 E5 G5 - - -', 'A5 - F5 - A5 C6 - -', 'B5 - G5 - D6 - B5 -', 'C6 - - - - - - -'] },
+    snow: { bpm: 96, prog: 'Em C G D', bass: 'long', arp: 'up16', arpWave: 'sine', drums: 'light', pad: true,
+      mel: ['B5 - G5 - E5 - G5 -', 'E6 - - - C6 - B5 -', 'D6 - B5 - G5 - B5 -', 'A5 - - - F#5 - - -'], lead: 'sine' },
     sunset: { bpm: 84, prog: 'G D Em C', bass: 'long', arp: 'up8', arpWave: 'triangle', drums: 'none', pad: true,
       mel: ['B4 - D5 - G5 - - -', 'F#5 - - E5 D5 - - -', 'E5 - G5 - B5 - - A5', 'G5 - - - - - . .'], lead: 'triangle' },
   };
