@@ -279,9 +279,9 @@ const PL = (() => {
     startShot(0); setPaused(false);
     try { const st = $('stage'); if (st.requestFullscreen && matchMedia('(max-width: 1400px)').matches) st.requestFullscreen().catch(() => { }); } catch (e) { }
   }
-  const EPISODES = [EP1, EP2, EP3, EP4, EP5, EP6, EP7, EP8];
+  const EPISODES = [EP1, EP2, EP3, EP4, EP5, EP6, EP7, EP8, EP9];
   const locks = ep => ep.shots.reduce((n, s) => n + (s.lines || []).filter(l => l.puzzle).length, 0);
-  const mins = ep => ({ ep1: 5, ep2: 15, ep3: 15, ep4: 15, ep5: 15, ep6: 15, ep7: 15, ep8: 15 })[ep.id] || 15;
+  const mins = ep => ({ ep1: 5, ep2: 15, ep3: 15, ep4: 15, ep5: 15, ep6: 15, ep7: 15, ep8: 15, ep9: 15 })[ep.id] || 15;
   function finish() {
     P.playing = false; hush(); AU.music(null);
     document.body.classList.remove('watching');
