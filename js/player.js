@@ -41,9 +41,9 @@ const PL = (() => {
   // Young anime boys are usually voiced by women, so Ren prefers a female voice pitched lower than Mika's.
   const CAST = ['ren', 'mika', 'jack', 'baron', 'tetra', 'narrator'];
   // minor characters borrow a main voice with their own pitch; creatures make sounds instead of words
-  const BORROW = { curator: 'jack', maestro: 'narrator', numkeeper: 'baron', shade: 'baron', teacher: 'mika', keeper: 'baron', kids: 'ren', all: 'ren' };
+  const BORROW = { curator: 'jack', maestro: 'narrator', numkeeper: 'baron', oldkeeper: 'baron', voice2: 'narrator', shade: 'baron', teacher: 'mika', keeper: 'baron', kids: 'ren', all: 'ren' };
   const NOISE = { bananas: 'ook', glitch: 'glitch', golem: 'clank', frost: 'frost', hush: 'glitch', snapper: 'clank' };
-  const VOICE = { ren: [1.15, 1.05], mika: [1.5, 1.05], tetra: [1.8, 1.12], baron: [0.45, 0.82], jack: [1.25, 1.08], narrator: [1.0, 0.95], teacher: [1.1, 1], keeper: [1.15, 0.95], curator: [0.95, 0.92], maestro: [1.05, 1], numkeeper: [0.7, 0.88], shade: [1.5, 1.1], kids: [1.3, 1.05], all: [1.3, 1] };
+  const VOICE = { ren: [1.15, 1.05], mika: [1.5, 1.05], tetra: [1.8, 1.12], baron: [0.45, 0.82], jack: [1.25, 1.08], narrator: [1.0, 0.95], teacher: [1.1, 1], keeper: [1.15, 0.95], curator: [0.95, 0.92], maestro: [1.05, 1], numkeeper: [0.7, 0.88], oldkeeper: [0.7, 0.88], voice2: [0.5, 0.8], shade: [1.5, 1.1], kids: [1.3, 1.05], all: [1.3, 1] };
   const FEMALE = /Samantha|Serena|Kate|Martha|Karen|Tessa|Moira|Fiona|Veena|Catherine|Kathy|Victoria|Allison|Ava|Susan|Zoe|Nicky|Stephanie|Female|Libby|Sonia|Hazel|Emma|Amy|Joanna|Salli|Kimberly|Ivy|Shelley|Sandy|Flo|Grandma/i;
   const MALE = /Daniel|Arthur|Oliver|Rishi|Aaron|Gordon|Fred|Alex|Tom|Lee|Ralph|Albert|Junior|Reed|Rocko|Eddy|Grandpa|Male|Ryan|Thomas|George|Brian|Matthew|Joey|Justin|Evan|Nathan/i;
   const SILLY = /Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Whisper|Wobble|Deranged|Hysterical|Pipe Organ/i;
@@ -279,9 +279,9 @@ const PL = (() => {
     startShot(0); setPaused(false);
     try { const st = $('stage'); if (st.requestFullscreen && matchMedia('(max-width: 1400px)').matches) st.requestFullscreen().catch(() => { }); } catch (e) { }
   }
-  const EPISODES = [EP1, EP2, EP3, EP4, EP5, EP6, EP7, EP8, EP9];
+  const EPISODES = [EP1, EP2, EP3, EP4, EP5, EP6, EP7, EP8, EP9, EP10];
   const locks = ep => ep.shots.reduce((n, s) => n + (s.lines || []).filter(l => l.puzzle).length, 0);
-  const mins = ep => ({ ep1: 5, ep2: 15, ep3: 15, ep4: 15, ep5: 15, ep6: 15, ep7: 15, ep8: 15, ep9: 15 })[ep.id] || 15;
+  const mins = ep => ({ ep1: 5, ep2: 15, ep3: 15, ep4: 15, ep5: 15, ep6: 15, ep7: 15, ep8: 15, ep9: 15, ep10: 17 })[ep.id] || 15;
   function finish() {
     P.playing = false; hush(); AU.music(null);
     document.body.classList.remove('watching');
@@ -294,7 +294,8 @@ const PL = (() => {
     const nx = EPISODES.find(e => e.num === ep.num + 1);
     $('next').hidden = !nx;
     $('endnext').hidden = !ep.next;
-    if (ep.next) { $('endnexth').textContent = `Next: Episode ${ep.next.num}, ${ep.next.title}`; $('endnextp').textContent = nx ? 'It is ready to watch now!' : 'Coming soon. Keep your Code Breaker brain warm!'; }
+    if (ep.next && ep.next.season) { $('endnexth').textContent = `That's the end of season 1! Next: Season ${ep.next.season}, ${ep.next.title}`; $('endnextp').textContent = 'Coming soon. Keep your Code Breaker brain warm!'; }
+    else if (ep.next) { $('endnexth').textContent = `Next: Episode ${ep.next.num}, ${ep.next.title}`; $('endnextp').textContent = nx ? 'It is ready to watch now!' : 'Coming soon. Keep your Code Breaker brain warm!'; }
     $('end').hidden = false;
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
   }
@@ -317,7 +318,7 @@ const PL = (() => {
     }
     if (newest.next) {
       const sec = document.createElement('section'); sec.className = 'ep locked';
-      const h2 = document.createElement('h2'); h2.textContent = 'Episode ' + newest.next.num;
+      const h2 = document.createElement('h2'); h2.textContent = newest.next.season ? 'Season ' + newest.next.season : 'Episode ' + newest.next.num;
       const h3 = document.createElement('h3'); h3.textContent = newest.next.title;
       const p = document.createElement('p'); p.textContent = 'Coming soon.';
       sec.append(h2, h3, p); box.insertBefore(sec, box.firstChild);
